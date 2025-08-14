@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Galeria de Imagens</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #searchBar {
+      width: 60%;
+      padding: 10px;
+      font-size: 16px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    #uploadInput {
+      margin-bottom: 20px;
+    }
+
+    #gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      max-width: 1000px;
+    }
+
+    .image-container {
+      background-color: white;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 200px;
+    }
+
+    .image-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 5px;
+    }
+
+    .filename {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #333;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Galeria de Imagens</h1>
+  <input type="text" id="searchBar" placeholder="Pesquisar pelo nome do arquivo...">
+  <input type="file" id="uploadInput" multiple accept="image/*">
+  <div id="gallery"></div>
+
+  <script>
+    const uploadInput = document.getElementById('uploadInput');
+    const gallery = document.getElementById('gallery');
+    const searchBar = document.getElementById('searchBar');
+    let images = [];
+
+    uploadInput.addEventListener('change', (event) => {
+      const files = Array.from(event.target.files);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          images.push({
+            name: file.name.toLowerCase(),
+            src: e.target.result
+          });
+          renderGallery();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    searchBar.addEventListener('input', () => {
+      renderGallery();
+    });
+
+    function renderGallery() {
+      const query = searchBar.value.toLowerCase();
+      gallery.innerHTML = '';
+      images
+        .filter(img => img.name.includes(query))
+        .forEach(img => {
+          const container = document.createElement('div');
+          container.className = 'image-container';
+
+          const image = document.createElement('img');
+          image.src = img.src;
+
+          const caption = document.createElement('div');
+          caption.className = 'filename';
+          caption.textContent = img.name;
+
+          container.appendChild(image);
+          container.appendChild(caption);
+          gallery.appendChild(container);
+        });
+    }
+  </script>
+
+</body>
+</html>
